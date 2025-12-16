@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { 
@@ -26,84 +26,112 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { createClient } from "@/lib/supabase/client";
 
-const stats = [
-  { label: "Total Generations", value: "1,247", change: "+12%", icon: Sparkles },
-  { label: "Videos Created", value: "234", change: "+8%", icon: Video },
-  { label: "Images Created", value: "1,013", change: "+15%", icon: ImageIcon },
-  { label: "Avg. Quality Score", value: "94.2%", change: "+2.1%", icon: TrendingUp },
-];
+interface Project {
+  id: string;
+  title: string;
+  type: string;
+  status: string;
+  thumbnail: string | null;
+  file_url: string | null;
+  created_at: string;
+  metadata?: Record<string, string | number | undefined>;
+  quality?: number;
+}
 
-const recentProjects = [
-  {
-    id: "1",
-    title: "Product Launch Video",
-    type: "video",
-    status: "completed",
-    thumbnail: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=400&h=300&fit=crop",
-    duration: "0:32",
-    createdAt: "2 hours ago",
-    quality: 96,
-  },
-  {
-    id: "2",
-    title: "Brand Hero Image",
-    type: "image",
-    status: "completed",
-    thumbnail: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&h=300&fit=crop",
-    createdAt: "5 hours ago",
-    quality: 98,
-  },
-  {
-    id: "3",
-    title: "Social Media Promo",
-    type: "video",
-    status: "generating",
-    thumbnail: "https://images.unsplash.com/photo-1557804506-669a67965ba0?w=400&h=300&fit=crop",
-    duration: "0:15",
-    createdAt: "Just now",
-    progress: 67,
-  },
-  {
-    id: "4",
-    title: "Team Headshots",
-    type: "image",
-    status: "completed",
-    thumbnail: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=400&h=300&fit=crop",
-    createdAt: "1 day ago",
-    quality: 92,
-  },
-  {
-    id: "5",
-    title: "App Demo Video",
-    type: "video",
-    status: "completed",
-    thumbnail: "https://images.unsplash.com/photo-1551650975-87deedd944c3?w=400&h=300&fit=crop",
-    duration: "1:45",
-    createdAt: "2 days ago",
-    quality: 94,
-  },
-  {
-    id: "6",
-    title: "Event Announcement",
-    type: "image",
-    status: "completed",
-    thumbnail: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400&h=300&fit=crop",
-    createdAt: "3 days ago",
-    quality: 97,
-  },
-];
-
-const modelUsage = [
-  { name: "Gemini Pro", usage: 45, color: "#9FE870" },
-  { name: "Veo 3.1", usage: 28, color: "#6EDB9D" },
-  { name: "GPT-4", usage: 12, color: "#45C4B0" },
-  { name: "Kimi K2", usage: 8, color: "#2BAAB8" },
-  { name: "Others", usage: 7, color: "#268FB2" },
-];
+interface Stats {
+  totalGenerations: number;
+  videosCreated: number;
+  imagesCreated: number;
+  avgQuality: string;
+}
 
 export default function DashboardPage() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [stats, setStats] = useState<Stats>({
+    totalGenerations: 0,
+    videosCreated: 0,
+    imagesCreated: 0,
+    avgQuality: "0%",
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  const fetchDashboardData = async () => {
+    try {
+      const supabase = createClient();
+
+      const { data: projectsData } = await supabase
+        .from('projects')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(6);
+
+      if (projectsData) {
+        setProjects(projectsData);
+
+        const totalGenerations = projectsData.length;
+        const videosCreated = projectsData.filter(p => p.type === 'video').length;
+        const imagesCreated = projectsData.filter(p => p.type === 'image').length;
+        const qualities = projectsData.filter(p => p.quality).map(p => p.quality as number);
+        const avgQuality = qualities.length > 0 
+          ? (qualities.reduce((a, b) => a + b, 0) / qualities.length).toFixed(1)
+          : "0";
+
+        setStats({
+          totalGenerations,
+          videosCreated,
+          imagesCreated,
+          avgQuality: `${avgQuality}%`,
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const formatTimeAgo = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+
+    if (seconds < 60) return 'Just now';
+    if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
+    if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
+    return `${Math.floor(seconds / 86400)} days ago`;
+  };
+
+  const handleDelete = async (projectId: string) => {
+    try {
+      const supabase = createClient();
+      await supabase.from('projects').delete().eq('id', projectId);
+      fetchDashboardData();
+    } catch (error) {
+      console.error('Error deleting project:', error);
+    }
+  };
+
+  const statsData = [
+    { label: "Total Generations", value: stats.totalGenerations.toString(), change: "+12%", icon: Sparkles },
+    { label: "Videos Created", value: stats.videosCreated.toString(), change: "+8%", icon: Video },
+    { label: "Images Created", value: stats.imagesCreated.toString(), change: "+15%", icon: ImageIcon },
+    { label: "Avg. Quality Score", value: stats.avgQuality, change: "+2.1%", icon: TrendingUp },
+  ];
+
+  const modelUsage = [
+    { name: "FLUX 1.1 Pro", usage: 45, color: "#9FE870" },
+    { name: "Veo 3", usage: 28, color: "#6EDB9D" },
+    { name: "Seedream v4", usage: 12, color: "#45C4B0" },
+    { name: "GPT-Image-1", usage: 8, color: "#2BAAB8" },
+    { name: "Others", usage: 7, color: "#268FB2" },
+  ];
 
   return (
     <div className="p-4 md:p-8 pt-20 lg:pt-8">
@@ -121,7 +149,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6 md:mb-8">
-        {stats.map((stat, index) => (
+        {statsData.map((stat, index) => (
           <motion.div
             key={stat.label}
             initial={{ opacity: 0, y: 20 }}
@@ -164,87 +192,117 @@ export default function DashboardPage() {
             </div>
           </div>
           
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {recentProjects.slice(0, 4).map((project, index) => (
-              <motion.div
-                key={project.id}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.3, delay: index * 0.05 }}
-                className="group relative rounded-xl overflow-hidden bg-card border border-border hover:border-primary/30 transition"
-              >
-                <div className="aspect-video relative">
-                  <img 
-                    src={project.thumbnail} 
-                    alt={project.title}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                  
-                  {project.type === "video" && (
-                    <div className="absolute bottom-3 left-3 flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur flex items-center justify-center">
-                        <Play className="w-4 h-4 text-white fill-white" />
-                      </div>
-                      {project.duration && (
-                        <span className="text-xs text-white bg-black/40 px-2 py-1 rounded">
-                          {project.duration}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                  
-                  {project.status === "generating" && (
-                    <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                      <div className="text-center">
-                        <div className="w-12 h-12 rounded-full border-2 border-primary border-t-transparent animate-spin mx-auto mb-2" />
-                        <p className="text-sm text-white">{project.progress}% Complete</p>
-                      </div>
-                    </div>
-                  )}
-                  
-                  <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button size="icon" variant="ghost" className="w-8 h-8 bg-black/40 hover:bg-black/60 text-white">
-                          <MoreHorizontal className="w-4 h-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="bg-popover border-border">
-                        <DropdownMenuItem className="cursor-pointer">
-                          <Download className="w-4 h-4 mr-2" /> Download
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="cursor-pointer text-destructive">
-                          <Trash2 className="w-4 h-4 mr-2" /> Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                </div>
-                
-                <div className="p-4">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <h3 className="font-medium mb-1">{project.title}</h3>
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        {project.type === "video" ? (
-                          <Video className="w-4 h-4" />
+          {loading ? (
+            <div className="text-center py-12">
+              <div className="w-12 h-12 rounded-full border-2 border-primary border-t-transparent animate-spin mx-auto mb-4" />
+              <p className="text-muted-foreground">Loading projects...</p>
+            </div>
+          ) : projects.length === 0 ? (
+            <div className="text-center py-12">
+              <Sparkles className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-muted-foreground">No projects yet. Create your first generation!</p>
+              <Link href="/dashboard/generate">
+                <Button className="mt-4 bg-primary text-primary-foreground hover:bg-primary/90">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Start Creating
+                </Button>
+              </Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {projects.slice(0, 4).map((project, index) => (
+                <motion.div
+                  key={project.id}
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.3, delay: index * 0.05 }}
+                  className="group relative rounded-xl overflow-hidden bg-card border border-border hover:border-primary/30 transition"
+                >
+                  <div className="aspect-video relative bg-secondary">
+                    {project.thumbnail || project.file_url ? (
+                      <img 
+                        src={project.thumbnail || project.file_url || ''} 
+                        alt={project.title}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        {project.type === 'video' ? (
+                          <Video className="w-12 h-12 text-muted-foreground" />
                         ) : (
-                          <ImageIcon className="w-4 h-4" />
+                          <ImageIcon className="w-12 h-12 text-muted-foreground" />
                         )}
-                        <span>{project.createdAt}</span>
-                      </div>
-                    </div>
-                    {project.quality && (
-                      <div className="px-2 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
-                        {project.quality}%
                       </div>
                     )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                    
+                    {project.type === "video" && project.status === "completed" && (
+                      <div className="absolute bottom-3 left-3 flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur flex items-center justify-center">
+                          <Play className="w-4 h-4 text-white fill-white" />
+                        </div>
+                      </div>
+                    )}
+                    
+                    {project.status === "generating" && (
+                      <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                        <div className="text-center">
+                          <div className="w-12 h-12 rounded-full border-2 border-primary border-t-transparent animate-spin mx-auto mb-2" />
+                          <p className="text-sm text-white">Generating...</p>
+                        </div>
+                      </div>
+                    )}
+                    
+                    <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button size="icon" variant="ghost" className="w-8 h-8 bg-black/40 hover:bg-black/60 text-white">
+                            <MoreHorizontal className="w-4 h-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="bg-popover border-border">
+                          {project.file_url && (
+                            <DropdownMenuItem className="cursor-pointer">
+                              <a href={project.file_url} download className="flex items-center">
+                                <Download className="w-4 h-4 mr-2" /> Download
+                              </a>
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem 
+                            className="cursor-pointer text-destructive"
+                            onClick={() => handleDelete(project.id)}
+                          >
+                            <Trash2 className="w-4 h-4 mr-2" /> Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
                   </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+                  
+                  <div className="p-4">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h3 className="font-medium mb-1">{project.title}</h3>
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          {project.type === "video" ? (
+                            <Video className="w-4 h-4" />
+                          ) : (
+                            <ImageIcon className="w-4 h-4" />
+                          )}
+                          <span>{formatTimeAgo(project.created_at)}</span>
+                        </div>
+                      </div>
+                      {project.quality && (
+                        <div className="px-2 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
+                          {project.quality}%
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          )}
           
           <div className="mt-6 text-center">
             <Link href="/dashboard/projects">
