@@ -344,49 +344,105 @@ export default function SettingsPage() {
             animate={{ opacity: 1, y: 0 }}
             className="glass-card rounded-2xl p-6"
           >
-            <h2 className="text-xl font-semibold mb-6">API Keys</h2>
+            <h2 className="text-xl font-semibold mb-6">AI Model Configuration</h2>
             <p className="text-muted-foreground mb-6">
-              Use API keys to integrate VisionCraft AI into your applications. Keep your keys secret and never share them publicly.
+              Configure your API keys for Wavespeed AI and Kimi AI. Your keys are encrypted and stored securely.
             </p>
             
-            <div className="space-y-4">
-              <div className="p-4 bg-secondary/50 rounded-xl">
-                <div className="flex items-center justify-between mb-2">
-                  <p className="font-medium">Production Key</p>
-                  <span className="text-xs text-primary bg-primary/10 px-2 py-1 rounded-full">Active</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Input 
-                    value="vc_prod_sk_••••••••••••••••" 
-                    readOnly 
-                    className="bg-background/50 border-border font-mono text-sm"
-                  />
-                  <Button variant="outline" className="border-border">Copy</Button>
-                </div>
-                <p className="text-xs text-muted-foreground mt-2">Created Jan 1, 2024 • Last used 2 hours ago</p>
+            <div className="space-y-6">
+              <div>
+                <Label className="mb-2 block">Wavespeed AI API Key</Label>
+                <Input 
+                  type="password"
+                  placeholder="Enter your Wavespeed AI key"
+                  value={apiKeys.wavespeed_api_key}
+                  onChange={(e) => setApiKeys({ ...apiKeys, wavespeed_api_key: e.target.value })}
+                  className="bg-background/50 border-border font-mono"
+                />
+                <p className="text-xs text-muted-foreground mt-2">
+                  Used for image and video generation. <a href="https://wavespeed.ai/api-keys" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Get API key →</a>
+                </p>
               </div>
 
-              <div className="p-4 bg-secondary/50 rounded-xl">
-                <div className="flex items-center justify-between mb-2">
-                  <p className="font-medium">Development Key</p>
-                  <span className="text-xs text-muted-foreground bg-secondary px-2 py-1 rounded-full">Test Mode</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Input 
-                    value="vc_test_sk_••••••••••••••••" 
-                    readOnly 
-                    className="bg-background/50 border-border font-mono text-sm"
-                  />
-                  <Button variant="outline" className="border-border">Copy</Button>
-                </div>
-                <p className="text-xs text-muted-foreground mt-2">Created Jan 1, 2024 • Last used 5 minutes ago</p>
+              <div>
+                <Label className="mb-2 block">Kimi AI API Key (Optional)</Label>
+                <Input 
+                  type="password"
+                  placeholder="Enter your Kimi AI key"
+                  value={apiKeys.kimi_api_key}
+                  onChange={(e) => setApiKeys({ ...apiKeys, kimi_api_key: e.target.value })}
+                  className="bg-background/50 border-border font-mono"
+                />
+                <p className="text-xs text-muted-foreground mt-2">
+                  Used for advanced chat and reasoning. <a href="https://kimi-k2.ai/api-docs" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Get API key →</a>
+                </p>
               </div>
-            </div>
 
-            <div className="mt-6">
-              <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
-                <Key className="w-4 h-4 mr-2" />
-                Generate New Key
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label className="mb-2 block">Default Image Model</Label>
+                  <Select 
+                    value={apiKeys.default_image_model}
+                    onValueChange={(value) => setApiKeys({ ...apiKeys, default_image_model: value })}
+                  >
+                    <SelectTrigger className="bg-background/50 border-border">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="flux-1.1-pro">FLUX 1.1 Pro</SelectItem>
+                      <SelectItem value="flux-1.1-ultra">FLUX 1.1 Ultra</SelectItem>
+                      <SelectItem value="seedream-v4">Seedream v4</SelectItem>
+                      <SelectItem value="gpt-image-1">GPT-Image-1</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="mb-2 block">Default Video Model</Label>
+                  <Select 
+                    value={apiKeys.default_video_model}
+                    onValueChange={(value) => setApiKeys({ ...apiKeys, default_video_model: value })}
+                  >
+                    <SelectTrigger className="bg-background/50 border-border">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="veo-3">Veo 3</SelectItem>
+                      <SelectItem value="sora-2">Sora 2</SelectItem>
+                      <SelectItem value="kling-2.5">Kling 2.5</SelectItem>
+                      <SelectItem value="wan-2.5">Wan 2.5</SelectItem>
+                      <SelectItem value="runway-gen-4">Runway Gen-4</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              {saveStatus && (
+                <div className={`p-4 rounded-xl ${
+                  saveStatus === 'saved' 
+                    ? 'bg-primary/10 text-primary border border-primary/20' 
+                    : 'bg-destructive/10 text-destructive border border-destructive/20'
+                }`}>
+                  {saveStatus === 'saved' ? '✓ Settings saved successfully!' : '✗ Failed to save settings'}
+                </div>
+              )}
+
+              <Button 
+                onClick={handleSaveApiKeys}
+                disabled={loading}
+                className="bg-primary text-primary-foreground hover:bg-primary/90"
+              >
+                {loading ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-4 h-4 mr-2" />
+                    Save API Settings
+                  </>
+                )}
               </Button>
             </div>
           </motion.div>
