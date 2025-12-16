@@ -1,121 +1,99 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import OpenAI from 'openai'
+import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from '@/lib/supabase/server';
+import { getWavespeedClient } from '@/lib/wavespeed';
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
+    const supabase = await createClient();
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
 
-    if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    if (authError || !user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const { prompt, model, width, height, num_outputs, style } = body;
+
+    if (!prompt) {
+      return NextResponse.json({ error: 'Prompt is required' }, { status: 400 });
     }
 
     const { data: settings } = await supabase
       .from('user_settings')
       .select('wavespeed_api_key, default_image_model')
       .eq('user_id', user.id)
-      .single()
+      .single();
 
-    const apiKey = settings?.wavespeed_api_key || process.env.WAVESPEED_API_KEY
-    if (!apiKey) {
-      return NextResponse.json(
-        { error: 'API key not configured. Please add your Wavespeed AI key in settings.' },
-        { status: 400 }
-      )
+    const apiKey = settings?.wavespeed_api_key || process.env.WAVESPEED_API_KEY;
+    if (!apiKey || apiKey === 'your_wavespeed_api_key_here') {
+      return NextResponse.json({ 
+        error: 'Wavespeed API key not configured. Please add your API key in settings.' 
+      }, { status: 400 });
     }
 
-    const openai = new OpenAI({
-      apiKey,
-      baseURL: process.env.WAVESPEED_BASE_URL || 'https://api.wavespeed.ai/v1',
-    })
+    const wavespeed = getWavespeedClient(apiKey);
+    const selectedModel = model || settings?.default_image_model || 'ideogram-v3-turbo';
 
-    const body = await request.json()
-    const { 
-      prompt, 
-      title, 
-      model = settings?.default_image_model || 'flux-1.1-pro',
-      size = '1024x1024', 
-      quality = 'standard', 
-      style = 'vivid' 
-    } = body
-
-    if (!prompt) {
-      return NextResponse.json({ error: 'Prompt is required' }, { status: 400 })
+    let enhancedPrompt = prompt;
+    if (style && style !== 'none') {
+      enhancedPrompt = `${prompt}, ${style} style`;
     }
+
+    const result = await wavespeed.generateImage({
+      prompt: enhancedPrompt,
+      model: selectedModel,
+      width: width || 1024,
+      height: height || 1024,
+      num_outputs: num_outputs || 1
+    });
 
     const { data: project, error: projectError } = await supabase
       .from('projects')
       .insert({
         user_id: user.id,
-        title: title || prompt.substring(0, 50),
+        title: prompt.substring(0, 50),
         type: 'image',
-        prompt,
-        quality: quality === 'hd' ? 100 : 80,
-        metadata: { size, quality, style, model },
-        status: 'generating',
+        status: 'completed',
+        prompt: enhancedPrompt,
+        file_url: result.images[0],
+        thumbnail: result.images[0],
+        metadata: {
+          model: selectedModel,
+          width,
+          height,
+          style,
+          outputs: result.images
+        }
       })
       .select()
-      .single()
+      .single();
 
-    if (projectError) throw projectError
+    if (projectError) {
+      console.error('Error saving project:', projectError);
+    }
 
-    const response = await openai.images.generate({
-      model,
-      prompt,
-      size: size as '1024x1024' | '1792x1024' | '1024x1792',
-      quality: quality as 'standard' | 'hd',
-      n: 1,
-    })
-
-    const imageUrl = response.data[0].url
-    const revisedPrompt = response.data[0].revised_prompt
-
-    const { error: updateError } = await supabase
-      .from('projects')
-      .update({
-        status: 'completed',
-        file_url: imageUrl,
-        thumbnail: imageUrl,
-        metadata: {
-          ...project.metadata,
-          revised_prompt: revisedPrompt,
-        },
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', project.id)
-
-    if (updateError) console.error('Error updating project:', updateError)
-
-    const cost = quality === 'hd' ? 0.08 : 0.04
-
-    await supabase.from('generations').insert({
-      project_id: project.id,
-      user_id: user.id,
-      model,
-      cost,
-      duration: 0,
-      settings: { size, quality, style },
-    })
+    await supabase
+      .from('generations')
+      .insert({
+        project_id: project?.id,
+        user_id: user.id,
+        model: selectedModel,
+        cost: 0.08,
+        duration: 3000,
+        settings: { width, height, style }
+      });
 
     return NextResponse.json({
-      project: {
-        ...project,
-        file_url: imageUrl,
-        thumbnail: imageUrl,
-        status: 'completed',
-      },
-      image_url: imageUrl,
-      revised_prompt: revisedPrompt,
-    })
-  } catch (error: unknown) {
-    console.error('Error generating image:', error)
+      success: true,
+      images: result.images,
+      project: project
+    });
+
+  } catch (error: any) {
+    console.error('Image generation error:', error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to generate image' },
+      { error: error.message || 'Failed to generate image' },
       { status: 500 }
-    )
+    );
   }
 }
