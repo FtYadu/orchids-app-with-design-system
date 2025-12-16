@@ -126,21 +126,21 @@ export default function ProjectsPage() {
   });
 
   return (
-    <div className="p-8">
-      <div className="flex items-center justify-between mb-8">
+    <div className="p-4 md:p-8 pt-20 lg:pt-8">
+      <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 md:mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-bold mb-2">Projects</h1>
-          <p className="text-muted-foreground">{projects.length} total projects</p>
+          <h1 className="text-2xl md:text-3xl font-bold mb-1 md:mb-2">Projects</h1>
+          <p className="text-muted-foreground text-sm md:text-base">{projects.length} total projects</p>
         </div>
         <Link href="/dashboard/generate">
-          <Button className="bg-primary text-primary-foreground hover:bg-primary/90 h-12 px-6">
-            <Plus className="w-5 h-5 mr-2" />
+          <Button className="bg-primary text-primary-foreground hover:bg-primary/90 h-10 md:h-12 px-4 md:px-6 w-full md:w-auto">
+            <Plus className="w-4 md:w-5 h-4 md:h-5 mr-2" />
             New Project
           </Button>
         </Link>
       </div>
 
-      <div className="glass-card rounded-2xl p-6 mb-8">
+      <div className="glass-card rounded-2xl p-4 md:p-6 mb-6 md:mb-8">
         <div className="flex flex-col md:flex-row gap-4">
           <div className="relative flex-1">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -151,9 +151,9 @@ export default function ProjectsPage() {
               className="pl-9 bg-background/50 border-border"
             />
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 md:gap-3">
             <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="w-[140px] bg-background/50 border-border">
+              <SelectTrigger className="w-full md:w-[140px] bg-background/50 border-border">
                 <Filter className="w-4 h-4 mr-2" />
                 <SelectValue placeholder="Type" />
               </SelectTrigger>
@@ -164,7 +164,7 @@ export default function ProjectsPage() {
               </SelectContent>
             </Select>
             <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="w-[140px] bg-background/50 border-border">
+              <SelectTrigger className="hidden md:flex w-[140px] bg-background/50 border-border">
                 <SlidersHorizontal className="w-4 h-4 mr-2" />
                 <SelectValue placeholder="Sort" />
               </SelectTrigger>
@@ -193,7 +193,7 @@ export default function ProjectsPage() {
       </div>
 
       {viewMode === "grid" ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
           {filteredProjects.map((project, index) => (
             <motion.div
               key={project.id}
