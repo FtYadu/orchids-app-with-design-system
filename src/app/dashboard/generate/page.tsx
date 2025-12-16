@@ -129,15 +129,15 @@ function GenerateContent() {
   };
 
   return (
-    <div className="p-8 max-w-7xl mx-auto">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Create New Content</h1>
-        <p className="text-muted-foreground">Describe what you want to create and let our AI do the magic</p>
+    <div className="p-4 md:p-8 max-w-7xl mx-auto pt-20 lg:pt-8">
+      <div className="mb-6 md:mb-8">
+        <h1 className="text-2xl md:text-3xl font-bold mb-2">Create New Content</h1>
+        <p className="text-muted-foreground text-sm md:text-base">Describe what you want to create and let our AI do the magic</p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
         <div className="lg:col-span-2 space-y-6">
-          <div className="glass-card rounded-2xl p-6">
+          <div className="glass-card rounded-2xl p-4 md:p-6">
             <div className="flex items-center gap-4 mb-6">
               <button
                 onClick={() => setContentType("video")}
@@ -289,9 +289,9 @@ function GenerateContent() {
             </AnimatePresence>
           </div>
 
-          <div className="glass-card rounded-2xl p-6">
-            <h3 className="text-lg font-semibold mb-4">Style Presets</h3>
-            <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
+          <div className="glass-card rounded-2xl p-4 md:p-6">
+            <h3 className="text-base md:text-lg font-semibold mb-4">Style Presets</h3>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
               {stylePresets.map((style) => (
                 <button
                   key={style.id}
@@ -322,7 +322,7 @@ function GenerateContent() {
             </div>
           </div>
 
-          <div className="glass-card rounded-2xl p-6">
+          <div className="glass-card rounded-2xl p-4 md:p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold">Advanced Settings</h3>
               <Button 
@@ -343,7 +343,7 @@ function GenerateContent() {
                   exit={{ height: 0, opacity: 0 }}
                   className="space-y-6 overflow-hidden"
                 >
-                  <div className="grid grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                     {contentType === "video" && (
                       <div>
                         <Label className="mb-3 block">Duration: {duration[0]}s</Label>
