@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { 
   User, 
@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { createClient } from "@/lib/supabase/client";
 
 export default function SettingsPage() {
   const [profileData, setProfileData] = useState({
@@ -39,6 +40,58 @@ export default function SettingsPage() {
     generationComplete: true,
     weeklyReport: true,
   });
+
+  const [apiKeys, setApiKeys] = useState({
+    wavespeed_api_key: "",
+    kimi_api_key: "",
+    default_image_model: "flux-1.1-pro",
+    default_video_model: "veo-3",
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchSettings();
+  }, []);
+
+  const fetchSettings = async () => {
+    try {
+      const response = await fetch('/api/user/settings');
+      const data = await response.json();
+      if (data.settings) {
+        setApiKeys({
+          wavespeed_api_key: data.settings.wavespeed_api_key || "",
+          kimi_api_key: data.settings.kimi_api_key || "",
+          default_image_model: data.settings.default_image_model || "flux-1.1-pro",
+          default_video_model: data.settings.default_video_model || "veo-3",
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching settings:', error);
+    }
+  };
+
+  const handleSaveApiKeys = async () => {
+    setLoading(true);
+    setSaveStatus(null);
+    try {
+      const response = await fetch('/api/user/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(apiKeys),
+      });
+      
+      if (!response.ok) throw new Error('Failed to save');
+      setSaveStatus('saved');
+      setTimeout(() => setSaveStatus(null), 3000);
+    } catch (error) {
+      setSaveStatus('error');
+      console.error('Error saving settings:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="p-4 md:p-8 max-w-4xl pt-20 lg:pt-8">
