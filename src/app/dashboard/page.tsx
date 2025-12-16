@@ -106,28 +106,28 @@ export default function DashboardPage() {
   const [searchQuery, setSearchQuery] = useState("");
 
   return (
-    <div className="p-8">
-      <div className="flex items-center justify-between mb-8">
+    <div className="p-4 md:p-8 pt-20 lg:pt-8">
+      <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 md:mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-bold mb-2">Welcome back, Creator</h1>
-          <p className="text-muted-foreground">Here&apos;s what&apos;s happening with your content</p>
+          <h1 className="text-2xl md:text-3xl font-bold mb-1 md:mb-2">Welcome back, Creator</h1>
+          <p className="text-muted-foreground text-sm md:text-base">Here&apos;s what&apos;s happening with your content</p>
         </div>
         <Link href="/dashboard/generate">
-          <Button className="bg-primary text-primary-foreground hover:bg-primary/90 h-12 px-6">
-            <Plus className="w-5 h-5 mr-2" />
+          <Button className="bg-primary text-primary-foreground hover:bg-primary/90 h-10 md:h-12 px-4 md:px-6 w-full md:w-auto">
+            <Plus className="w-4 md:w-5 h-4 md:h-5 mr-2" />
             New Generation
           </Button>
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6 md:mb-8">
         {stats.map((stat, index) => (
           <motion.div
             key={stat.label}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: index * 0.1 }}
-            className="glass-card rounded-2xl p-6"
+            className="glass-card rounded-2xl p-4 md:p-6"
           >
             <div className="flex items-center justify-between mb-4">
               <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -144,27 +144,27 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
-        <div className="lg:col-span-2 glass-card rounded-2xl p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-semibold">Recent Projects</h2>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 mb-6 md:mb-8">
+        <div className="lg:col-span-2 glass-card rounded-2xl p-4 md:p-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+            <h2 className="text-lg md:text-xl font-semibold">Recent Projects</h2>
             <div className="flex items-center gap-3">
-              <div className="relative">
+              <div className="relative flex-1 md:flex-none">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   placeholder="Search projects..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 w-64 bg-background/50 border-border"
+                  className="pl-9 w-full md:w-64 bg-background/50 border-border"
                 />
               </div>
-              <Button variant="outline" size="icon" className="border-border">
+              <Button variant="outline" size="icon" className="border-border shrink-0">
                 <Filter className="w-4 h-4" />
               </Button>
             </div>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {recentProjects.slice(0, 4).map((project, index) => (
               <motion.div
                 key={project.id}
@@ -257,7 +257,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="space-y-6">
-          <div className="glass-card rounded-2xl p-6">
+          <div className="glass-card rounded-2xl p-4 md:p-6">
             <h2 className="text-xl font-semibold mb-6">Model Usage</h2>
             <div className="space-y-4">
               {modelUsage.map((model) => (
@@ -277,7 +277,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="glass-card rounded-2xl p-6">
+          <div className="glass-card rounded-2xl p-4 md:p-6">
             <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
             <div className="space-y-3">
               <Link href="/dashboard/generate?type=video" className="block">
@@ -301,7 +301,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="glass-card rounded-2xl p-6">
+          <div className="glass-card rounded-2xl p-4 md:p-6">
             <div className="flex items-center gap-3 mb-4">
               <Clock className="w-5 h-5 text-primary" />
               <h2 className="text-xl font-semibold">Activity</h2>
