@@ -41,31 +41,33 @@ export default function SettingsPage() {
   });
 
   return (
-    <div className="p-8 max-w-4xl">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Settings</h1>
-        <p className="text-muted-foreground">Manage your account and preferences</p>
+    <div className="p-4 md:p-8 max-w-4xl pt-20 lg:pt-8">
+      <div className="mb-6 md:mb-8">
+        <h1 className="text-2xl md:text-3xl font-bold mb-2">Settings</h1>
+        <p className="text-muted-foreground text-sm md:text-base">Manage your account and preferences</p>
       </div>
 
-      <Tabs defaultValue="profile" className="space-y-8">
-        <TabsList className="glass-card p-1 w-full justify-start">
-          <TabsTrigger value="profile" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-            <User className="w-4 h-4 mr-2" />
-            Profile
-          </TabsTrigger>
-          <TabsTrigger value="notifications" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-            <Bell className="w-4 h-4 mr-2" />
-            Notifications
-          </TabsTrigger>
-          <TabsTrigger value="security" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-            <Shield className="w-4 h-4 mr-2" />
-            Security
-          </TabsTrigger>
-          <TabsTrigger value="api" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-            <Key className="w-4 h-4 mr-2" />
-            API Keys
-          </TabsTrigger>
-        </TabsList>
+      <Tabs defaultValue="profile" className="space-y-6 md:space-y-8">
+        <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0">
+          <TabsList className="glass-card p-1 w-full min-w-max md:min-w-0 justify-start">
+            <TabsTrigger value="profile" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground whitespace-nowrap">
+              <User className="w-4 h-4 mr-2" />
+              Profile
+            </TabsTrigger>
+            <TabsTrigger value="notifications" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground whitespace-nowrap">
+              <Bell className="w-4 h-4 mr-2" />
+              Notifications
+            </TabsTrigger>
+            <TabsTrigger value="security" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground whitespace-nowrap">
+              <Shield className="w-4 h-4 mr-2" />
+              Security
+            </TabsTrigger>
+            <TabsTrigger value="api" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground whitespace-nowrap">
+              <Key className="w-4 h-4 mr-2" />
+              API Keys
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
         <TabsContent value="profile">
           <motion.div
@@ -73,10 +75,10 @@ export default function SettingsPage() {
             animate={{ opacity: 1, y: 0 }}
             className="space-y-6"
           >
-            <div className="glass-card rounded-2xl p-6">
-              <h2 className="text-xl font-semibold mb-6">Profile Information</h2>
+            <div className="glass-card rounded-2xl p-4 md:p-6">
+              <h2 className="text-lg md:text-xl font-semibold mb-6">Profile Information</h2>
               
-              <div className="flex items-center gap-6 mb-8">
+              <div className="flex flex-col sm:flex-row items-center gap-6 mb-8">
                 <div className="relative">
                   <div className="w-24 h-24 rounded-full bg-primary/20 flex items-center justify-center text-3xl font-bold text-primary">
                     JC
@@ -85,14 +87,14 @@ export default function SettingsPage() {
                     <Camera className="w-4 h-4" />
                   </button>
                 </div>
-                <div>
+                <div className="text-center sm:text-left">
                   <h3 className="font-medium">{profileData.name}</h3>
                   <p className="text-sm text-muted-foreground">{profileData.email}</p>
                   <p className="text-sm text-primary">Professional Plan</p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                 <div>
                   <Label className="mb-2 block">Full Name</Label>
                   <Input 
@@ -136,15 +138,15 @@ export default function SettingsPage() {
               </div>
 
               <div className="mt-6 flex justify-end">
-                <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
+                <Button className="bg-primary text-primary-foreground hover:bg-primary/90 w-full md:w-auto">
                   <Save className="w-4 h-4 mr-2" />
                   Save Changes
                 </Button>
               </div>
             </div>
 
-            <div className="glass-card rounded-2xl p-6">
-              <h2 className="text-xl font-semibold mb-6 flex items-center gap-2">
+            <div className="glass-card rounded-2xl p-4 md:p-6">
+              <h2 className="text-lg md:text-xl font-semibold mb-6 flex items-center gap-2">
                 <Palette className="w-5 h-5 text-primary" />
                 Appearance
               </h2>
