@@ -52,7 +52,7 @@ export default function SignupPage() {
         if (userError) console.error("User creation error:", userError);
       }
 
-      router.push("/dashboard");
+      router.push("/onboarding");
       router.refresh();
     } catch (err: unknown) {
       if (err instanceof Error) {
