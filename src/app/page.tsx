@@ -52,16 +52,6 @@ const features = [
   }
 ];
 
-const models = [
-  { name: "Gemini Pro 3.0", role: "Primary Orchestrator", color: "#9FE870" },
-  { name: "Veo 3.1", role: "Video Generation", color: "#6EDB9D" },
-  { name: "GPT-4", role: "Fallback/Enhancement", color: "#45C4B0" },
-  { name: "Kimi K2", role: "Specialized Content", color: "#2BAAB8" },
-  { name: "Wavespeed", role: "Performance", color: "#268FB2" },
-  { name: "Minimax", role: "Alternative Video", color: "#9FE870" },
-  { name: "Nano Banana", role: "Lightweight", color: "#6EDB9D" }
-];
-
 const plans = [
   {
     name: "Creator",
@@ -89,9 +79,60 @@ const plans = [
   }
 ];
 
-export default function LandingPage() {
+function ModelShowcase() {
   const [activeModel, setActiveModel] = useState(0);
+  
+  const models = [
+    { name: "Gemini Pro 3.0", role: "Primary Orchestrator", color: "#9FE870" },
+    { name: "Veo 3.1", role: "Video Generation", color: "#6EDB9D" },
+    { name: "GPT-4", role: "Fallback/Enhancement", color: "#45C4B0" },
+    { name: "Kimi K2", role: "Specialized Content", color: "#2BAAB8" },
+    { name: "Wavespeed", role: "Performance", color: "#268FB2" },
+    { name: "Minimax", role: "Alternative Video", color: "#9FE870" },
+    { name: "Nano Banana", role: "Lightweight", color: "#6EDB9D" }
+  ];
 
+  return (
+    <>
+      <div className="flex flex-wrap justify-center gap-3 mb-12">
+        {models.map((model, index) => (
+          <button
+            key={model.name}
+            onClick={() => setActiveModel(index)}
+            className={`px-6 py-3 rounded-full transition ${
+              activeModel === index 
+                ? 'bg-primary text-primary-foreground' 
+                : 'glass-card hover:border-primary/30'
+            }`}
+          >
+            {model.name}
+          </button>
+        ))}
+      </div>
+      <motion.div 
+        key={activeModel}
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="glass-card rounded-2xl p-8 max-w-2xl mx-auto text-center"
+      >
+        <div 
+          className="w-20 h-20 rounded-2xl mx-auto mb-6 flex items-center justify-center"
+          style={{ backgroundColor: `${models[activeModel].color}20` }}
+        >
+          <Sparkles className="w-10 h-10" style={{ color: models[activeModel].color }} />
+        </div>
+        <h3 className="text-2xl font-bold mb-2">{models[activeModel].name}</h3>
+        <p className="text-primary mb-4">{models[activeModel].role}</p>
+        <p className="text-muted-foreground">
+          Automatically selected by our AI agents when optimal for your specific generation task.
+          No manual configuration required.
+        </p>
+      </motion.div>
+    </>
+  );
+}
+
+export default function LandingPage() {
   return (
     <div className="min-h-screen bg-background">
       <nav className="fixed top-0 left-0 right-0 z-50 glass-card">
@@ -223,40 +264,7 @@ export default function LandingPage() {
               Our agentic system intelligently orchestrates the best models for your task
             </p>
           </div>
-          <div className="flex flex-wrap justify-center gap-3 mb-12">
-            {models.map((model, index) => (
-              <button
-                key={model.name}
-                onClick={() => setActiveModel(index)}
-                className={`px-6 py-3 rounded-full transition ${
-                  activeModel === index 
-                    ? 'bg-primary text-primary-foreground' 
-                    : 'glass-card hover:border-primary/30'
-                }`}
-              >
-                {model.name}
-              </button>
-            ))}
-          </div>
-          <motion.div 
-            key={activeModel}
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="glass-card rounded-2xl p-8 max-w-2xl mx-auto text-center"
-          >
-            <div 
-              className="w-20 h-20 rounded-2xl mx-auto mb-6 flex items-center justify-center"
-              style={{ backgroundColor: `${models[activeModel].color}20` }}
-            >
-              <Sparkles className="w-10 h-10" style={{ color: models[activeModel].color }} />
-            </div>
-            <h3 className="text-2xl font-bold mb-2">{models[activeModel].name}</h3>
-            <p className="text-primary mb-4">{models[activeModel].role}</p>
-            <p className="text-muted-foreground">
-              Automatically selected by our AI agents when optimal for your specific generation task.
-              No manual configuration required.
-            </p>
-          </motion.div>
+          <ModelShowcase />
         </div>
       </section>
 
